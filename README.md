@@ -1,6 +1,6 @@
 <div align="center">
 
-# 📚 SmartAssign
+#  SmartAssign
 
 **Assign, submit and grade in one place.**
 
