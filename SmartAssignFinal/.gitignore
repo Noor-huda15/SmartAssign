@@ -1,0 +1,7 @@
+bin/
+obj/
+.vs/
+*.user
+.env
+wwwroot/submissions/*
+!wwwroot/submissions/.gitkeep

@@ -1,0 +1,458 @@
+﻿@using SmartAssignFinal.Models
+@{
+    ViewData["Title"] = "Teacher Dashboard";
+    Layout = null;
+    var classes = ViewBag.Classes as List<Class> ?? new List<Class>();
+    var userName = ViewBag.UserName as string ?? "Professor";
+    var unreadCount = ViewBag.UnreadCount ?? 0;
+    var notifications = ViewBag.Notifications as List<Notification> ?? new List<Notification>();
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Instructor — SmartAssign</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fdfafb;
+            color: #450920;
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #a53860 0%, #450920 100%);
+        }
+
+        .course-card {
+            background: #ffffff;
+            transition: all 0.4s ease;
+            border: 1.5px solid rgba(69, 9, 32, 0.08);
+        }
+
+            .course-card:hover {
+                transform: translateY(-5px);
+                border-color: #da627d;
+                box-shadow: 0 20px 40px -15px rgba(69, 9, 32, 0.1);
+            }
+
+        .tracking-ultra {
+            letter-spacing: -0.045em;
+        }
+
+        .tracking-caps {
+            letter-spacing: 0.15em;
+        }
+
+        .notification-bell {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -8px;
+            background-color: #ef4444;
+            color: white;
+            font-size: 10px;
+            font-weight: bold;
+            padding: 2px 5px;
+            border-radius: 50%;
+            min-width: 16px;
+            text-align: center;
+        }
+
+        .notification-dropdown {
+            position: absolute;
+            top: 35px;
+            right: 0;
+            width: 320px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            z-index: 100;
+            display: none;
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #f0d8d8;
+        }
+
+            .notification-dropdown.show {
+                display: block;
+            }
+
+        .notification-item {
+            padding: 12px 15px;
+            border-bottom: 1px solid #f0d8d8;
+            cursor: pointer;
+            position: relative;
+        }
+
+            .notification-item:hover {
+                background-color: #faf8f5;
+            }
+
+            .notification-item.unread {
+                background-color: #fef9e7;
+                border-left: 3px solid #a53860;
+            }
+
+        .notification-title {
+            font-weight: 700;
+            font-size: 13px;
+            color: #450920;
+            margin-bottom: 4px;
+            padding-right: 20px;
+        }
+
+        .notification-message {
+            font-size: 11px;
+            color: #666;
+            margin-top: 3px;
+            line-height: 1.4;
+        }
+
+        .notification-time {
+            font-size: 9px;
+            color: #999;
+            margin-top: 4px;
+        }
+
+        .delete-notif-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            color: #999;
+            cursor: pointer;
+            font-size: 12px;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+
+            .delete-notif-btn:hover {
+                background-color: #e5e5e5;
+                color: #ef4444;
+            }
+
+        .dropdown-header {
+            padding: 12px 15px;
+            border-bottom: 1px solid #f0d8d8;
+            font-weight: 700;
+            font-size: 13px;
+            background: white;
+            position: sticky;
+            top: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .mark-all-btn {
+            font-size: 10px;
+            color: #a53860;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+            .mark-all-btn:hover {
+                text-decoration: underline;
+            }
+
+        .empty-notifications {
+            padding: 30px 20px;
+            text-align: center;
+            color: #999;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <nav class="bg-white border-b border-primary/10 sticky top-0 z-50 px-8 h-20 flex items-center justify-between">
+        <div class="flex items-center gap-10">
+            <span class="text-2xl font-black tracking-ultra text-primary-dark">SmartAssign<span class="text-primary">.</span></span>
+            <div class="h-8 w-px bg-gray-100 hidden md:block"></div>
+            <span class="text-[10px] font-black uppercase tracking-[0.2em] text-primary/40">Instructor Command Center</span>
+        </div>
+
+        <div class="flex items-center gap-6">
+            <div class="relative">
+                <div class="notification-bell" onclick="toggleNotifications()">
+                    <span class="material-symbols-outlined text-primary-dark/60 hover:text-primary transition text-2xl">notifications</span>
+                    @if (unreadCount > 0)
+                    {
+                        <span id="notificationBadge" class="notification-badge">@unreadCount</span>
+                    }
+                </div>
+
+                <div id="notificationDropdown" class="notification-dropdown">
+                    <div class="dropdown-header">
+                        <span>Notifications</span>
+                        @if (notifications.Any())
+                        {
+                            <span class="mark-all-btn" onclick="deleteAllNotifications()">Delete all</span>
+                        }
+                    </div>
+                    <div id="notificationList">
+                        @if (notifications.Any())
+                        {
+                            foreach (var n in notifications)
+                            {
+                                <div class="notification-item @(n.IsRead ? "" : "unread")" data-id="@n.Id" data-link="@n.Link">
+                                    <div class="notification-title">@n.Title</div>
+                                    <div class="notification-message">@n.Message</div>
+                                    <div class="notification-time">@n.CreatedAt.ToString("MMM dd, h:mm tt")</div>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="empty-notifications">✨ No notifications yet</div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-right hidden sm:block">
+                <p class="text-[12px] font-black text-primary-dark tracking-tight leading-none">@userName</p>
+                <p class="text-[9px] font-bold text-primary uppercase tracking-widest mt-1">Faculty Member</p>
+            </div>
+            <div class="w-10 h-10 rounded-full gradient-bg flex items-center justify-center text-white font-bold border-2 border-white shadow-sm">
+                @(userName.Length > 0 ? userName.Substring(0, 1).ToUpper() : "T")
+            </div>
+            <div class="h-6 w-px bg-primary/10 mx-2"></div>
+            <a href="/Account/Logout" class="flex items-center gap-2 text-[11px] font-black uppercase tracking-caps text-primary hover:text-primary-dark transition">
+                <span class="material-symbols-outlined !text-lg">logout</span> Sign Out
+            </a>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto px-6 py-16 flex-grow w-full">
+        <header class="mb-16 flex flex-col md:flex-row md:items-end md:justify-between gap-8">
+            <div>
+                <h1 class="text-5xl md:text-7xl font-black tracking-ultra text-primary-dark leading-[0.95]">
+                    Welcome back,<br />
+                    <span class="text-primary-light">@userName.</span>
+                </h1>
+            </div>
+            <a href="/Class/Create" class="inline-flex items-center gradient-bg text-white px-8 py-4 rounded-2xl text-[11px] font-black uppercase tracking-caps hover:opacity-90 transition-all shadow-xl shadow-primary/20">
+                <span class="material-symbols-outlined mr-2">add</span>
+                Create New Class
+            </a>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-20">
+            <div class="bg-white rounded-3xl p-8 border border-primary/5 shadow-sm">
+                <p class="text-[10px] font-black text-primary/40 uppercase tracking-caps mb-4">Active Courses</p>
+                <div class="flex items-baseline gap-2">
+                    <p class="text-4xl font-black text-primary-dark tracking-ultra">@classes.Count</p>
+                    <span class="text-[10px] font-bold text-primary-light uppercase tracking-widest">Classes</span>
+                </div>
+            </div>
+            <div class="bg-white rounded-3xl p-8 border border-primary/5 shadow-sm">
+                <p class="text-[10px] font-black text-primary/40 uppercase tracking-caps mb-4">Academic Program</p>
+                <p class="text-2xl font-bold text-primary-dark tracking-ultra italic">Computer Science Department</p>
+            </div>
+        </div>
+
+        <section>
+            <div class="flex items-center gap-6 mb-12">
+                <h2 class="text-xl font-black tracking-ultra text-primary-dark uppercase">Class Management</h2>
+                <div class="h-[1px] flex-1 bg-primary/10"></div>
+            </div>
+
+            @if (classes.Any())
+            {
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    @foreach (var c in classes)
+                    {
+                        <div class="course-card rounded-[2.5rem] flex flex-col group relative overflow-hidden">
+                            <a href="/Class/Delete/@c.Id" class="absolute top-6 right-6 z-20 w-10 h-10 rounded-full bg-primary-dark/5 text-primary hover:bg-primary hover:text-white transition-all flex items-center justify-center shadow-sm">
+                                <span class="material-symbols-outlined !text-xl">close</span>
+                            </a>
+                            <div class="p-8 pb-4">
+                                <div class="flex justify-between items-start mb-10">
+                                    <div class="w-14 h-14 gradient-bg rounded-2xl flex items-center justify-center text-white font-bold text-2xl group-hover:rotate-6 transition-all duration-500 shadow-lg shadow-primary/20">
+                                        @(c.Title.Length > 0 ? c.Title.Substring(0, 1).ToUpper() : "C")
+                                    </div>
+                                    <span class="mr-12 text-[10px] font-black uppercase tracking-widest text-primary bg-primary/5 px-4 py-1.5 rounded-full border border-primary/5">
+                                        Term @c.Semester
+                                    </span>
+                                </div>
+                                <h3 class="font-extrabold text-2xl text-primary-dark tracking-ultra leading-tight mb-3 group-hover:text-primary transition-colors pr-12">
+                                    @c.Title
+                                </h3>
+                                <p class="text-primary-dark/40 text-[13px] font-medium leading-relaxed line-clamp-2 pr-12">
+                                    @(string.IsNullOrEmpty(c.Description) ? "Management portal for assignments, student lists, and grading criteria." : c.Description)
+                                </p>
+                            </div>
+                            <div class="px-8 pb-8 mt-auto">
+                                <div class="flex items-center justify-between py-6 border-t border-primary/5 mb-2">
+                                    <span class="text-[11px] font-black uppercase tracking-widest text-primary/40">Access Code</span>
+                                    <span class="font-mono text-[11px] font-bold text-primary-light">#@c.ClassCode</span>
+                                </div>
+                                <a href="/Class/ViewClass/@c.Id" class="flex justify-center items-center w-full gradient-bg text-white py-5 rounded-2xl text-[11px] font-black uppercase tracking-caps hover:opacity-90 transition-all active:scale-95 shadow-md shadow-primary/10">
+                                    Manage Class
+                                </a>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="bg-white/50 rounded-[3rem] p-24 text-center border-2 border-dashed border-primary/10">
+                    <p class="text-primary-dark/20 font-black uppercase tracking-caps mb-4">No active classes found</p>
+                    <a href="/Class/Create" class="text-primary font-bold text-sm underline decoration-2 underline-offset-4">Create your first class</a>
+                </div>
+            }
+        </section>
+    </main>
+
+    <footer class="bg-white border-t border-primary/10 py-12 px-8 mt-20">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
+            <div class="flex flex-col items-center md:items-start">
+                <span class="text-xl font-black tracking-ultra text-primary-dark mb-2">SmartAssign<span class="text-primary">.</span></span>
+                <p class="text-[10px] font-bold text-primary-dark/30 uppercase tracking-[0.2em]">Assignment Management System</p>
+            </div>
+            <div class="flex items-center gap-10">
+                <a href="#" class="text-[11px] font-black uppercase tracking-caps text-primary-dark/40 hover:text-primary transition">Privacy Policy</a>
+                <a href="#" class="text-[11px] font-black uppercase tracking-caps text-primary-dark/40 hover:text-primary transition">Support</a>
+            </div>
+            <div class="text-[10px] font-bold text-primary/40 uppercase tracking-[0.4em]">
+                © 2026 Academic Portal
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Function to delete a single notification
+        function deleteNotification(notificationId, element) {
+            fetch('/Notification/Delete/' + notificationId, { method: 'POST' })
+                .then(function(response) {
+                    if (response.ok) {
+                        element.remove();
+                        updateBadgeCount();
+                    }
+                })
+                .catch(function(error) {
+                    console.error('Delete error:', error);
+                });
+        }
+
+        // Function to delete all notifications
+        function deleteAllNotifications() {
+            var items = document.querySelectorAll('.notification-item');
+            items.forEach(function(item) {
+                var id = item.getAttribute('data-id');
+                if (id) {
+                    fetch('/Notification/Delete/' + id, { method: 'POST' });
+                }
+                item.remove();
+            });
+            var badge = document.getElementById('notificationBadge');
+            if (badge) badge.remove();
+            var list = document.getElementById('notificationList');
+            if (list) {
+                list.innerHTML = '<div class="empty-notifications">✨ No notifications yet</div>';
+            }
+        }
+
+        // Update badge count
+        function updateBadgeCount() {
+            var remainingItems = document.querySelectorAll('.notification-item').length;
+            var badge = document.getElementById('notificationBadge');
+            if (remainingItems > 0) {
+                if (badge) {
+                    badge.textContent = remainingItems;
+                } else {
+                    var bell = document.querySelector('.notification-bell');
+                    var newBadge = document.createElement('span');
+                    newBadge.className = 'notification-badge';
+                    newBadge.id = 'notificationBadge';
+                    newBadge.textContent = remainingItems;
+                    bell.appendChild(newBadge);
+                }
+            } else {
+                if (badge) badge.remove();
+            }
+        }
+
+        // Toggle notifications dropdown
+        function toggleNotifications() {
+            var dropdown = document.getElementById('notificationDropdown');
+            dropdown.classList.toggle('show');
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            var bell = document.querySelector('.notification-bell');
+            var dropdown = document.getElementById('notificationDropdown');
+            if (bell && !bell.contains(event.target) && dropdown) {
+                dropdown.classList.remove('show');
+            }
+        });
+
+        // Add delete buttons and click handlers to notifications
+        function initializeNotifications() {
+            document.querySelectorAll('.notification-item').forEach(function(item) {
+                // Add delete button if not already there
+                if (!item.querySelector('.delete-notif-btn')) {
+                    var deleteBtn = document.createElement('span');
+                    deleteBtn.innerHTML = '✕';
+                    deleteBtn.className = 'delete-notif-btn';
+                    deleteBtn.title = 'Delete notification';
+                    deleteBtn.onclick = function(e) {
+                        e.stopPropagation();
+                        var id = item.getAttribute('data-id');
+                        if (id) {
+                            deleteNotification(id, item);
+                        }
+                    };
+                    item.appendChild(deleteBtn);
+                }
+
+                // Remove existing event listener and add new one
+                var newItem = item.cloneNode(true);
+                item.parentNode.replaceChild(newItem, item);
+
+                newItem.addEventListener('click', function(e) {
+                    if (e.target.classList && e.target.classList.contains('delete-notif-btn')) {
+                        return;
+                    }
+                    var id = this.getAttribute('data-id');
+                    var link = this.getAttribute('data-link');
+
+                    // Delete notification first, then navigate
+                    if (id) {
+                        fetch('/Notification/Delete/' + id, { method: 'POST' })
+                            .then(function() {
+                                if (link && link !== '' && link !== '#') {
+                                    window.location.href = link;
+                                } else {
+                                    this.remove();
+                                    updateBadgeCount();
+                                }
+                            });
+                    } else if (link && link !== '' && link !== '#') {
+                        window.location.href = link;
+                    }
+                });
+            });
+        }
+
+        // Run on page load
+        initializeNotifications();
+
+        // Debug
+        console.log('=== TEACHER DASHBOARD ===');
+        console.log('Unread Count:', @unreadCount);
+        console.log('Notifications:', @notifications.Count);
+    </script>
+</body>
+</html>

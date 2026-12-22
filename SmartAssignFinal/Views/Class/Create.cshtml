@@ -1,0 +1,138 @@
+﻿@{
+    ViewData["Title"] = "Create Class";
+    Layout = null;
+    var userName = ViewBag.UserName as string ?? "Teacher";
+    var userRole = ViewBag.UserRole as string ?? "Teacher";
+    var firstInitial = userName.Length > 0 && userName != "Teacher" ? userName.Substring(0, 1).ToUpper() : "T";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create Class — SmartAssign</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#a53860",
+                        "primary-light": "#da627d",
+                        "primary-dark": "#450920",
+                        "page-bg": "#fdfafb",
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fdfafb;
+            color: #450920;
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #a53860 0%, #450920 100%);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #da627d 0%, #a53860 100%);
+        }
+
+        .tracking-ultra {
+            letter-spacing: -0.045em;
+        }
+
+        .tracking-caps {
+            letter-spacing: 0.15em;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-page-bg">
+
+    <!-- NAVBAR WITH USERNAME -->
+    <nav class="bg-white border-b border-primary/10 sticky top-0 z-50 px-8 h-20 flex items-center justify-between">
+        <div class="flex items-center gap-10">
+            <span class="text-2xl font-black tracking-ultra text-primary-dark">SmartAssign<span class="text-primary">.</span></span>
+            <div class="h-6 w-px bg-gray-100 hidden md:block"></div>
+            <a href="/Dashboard/TeacherDashboard" class="text-[11px] font-black uppercase tracking-caps text-primary/60 hover:text-primary transition">Dashboard</a>
+        </div>
+        <div class="flex items-center gap-6">
+            <div class="flex items-center gap-4 pr-6 border-r border-gray-100">
+                <div class="text-right hidden sm:block">
+                    <p class="text-[12px] font-black text-primary-dark tracking-tight leading-none">@userName</p>
+                    <p class="text-[9px] font-bold text-primary uppercase tracking-widest mt-1">Faculty</p>
+                </div>
+                <div class="w-10 h-10 rounded-full gradient-bg flex items-center justify-center text-white font-black border-2 border-white shadow-sm">
+                    @firstInitial
+                </div>
+            </div>
+            <a href="/Account/Logout" class="flex items-center gap-2 text-[11px] font-black uppercase tracking-caps text-primary hover:text-primary-dark transition-all">
+                <span class="material-symbols-outlined !text-lg">logout</span> Logout
+            </a>
+        </div>
+    </nav>
+
+    <main class="flex-grow max-w-4xl mx-auto px-6 py-10 w-full">
+        <div class="mb-8">
+            <a href="/Dashboard/TeacherDashboard" class="text-primary-light text-sm font-semibold hover:underline flex items-center gap-1">
+                ← Back to Dashboard
+            </a>
+            <h1 class="text-3xl font-bold text-primary-dark mt-4">Create New Class</h1>
+            <p class="text-primary-dark/50 text-sm mt-1">Set up a new course for the upcoming semester</p>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-primary/10 p-8">
+            <form method="post" class="space-y-6">
+                <div>
+                    <label class="block text-xs font-black text-primary uppercase tracking-caps mb-2">Class Title *</label>
+                    <input type="text" name="Title" class="w-full px-4 py-3 rounded-xl border border-primary/20 bg-page-bg focus:outline-none focus:ring-2 focus:ring-primary-light focus:border-transparent" placeholder="e.g., Advanced Programming" required />
+                </div>
+                <div>
+                    <label class="block text-xs font-black text-primary uppercase tracking-caps mb-2">Description</label>
+                    <textarea name="Description" class="w-full px-4 py-3 rounded-xl border border-primary/20 bg-page-bg focus:outline-none focus:ring-2 focus:ring-primary-light" rows="4" placeholder="Course description, objectives, requirements..."></textarea>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-xs font-black text-primary uppercase tracking-caps mb-2">Semester *</label>
+                        <select name="Semester" class="w-full px-4 py-3 rounded-xl border border-primary/20 bg-page-bg focus:outline-none focus:ring-2 focus:ring-primary-light" required>
+                            <option value="1">Semester 1</option>
+                            <option value="2">Semester 2</option>
+                            <option value="3">Semester 3</option>
+                            <option value="4">Semester 4</option>
+                            <option value="5">Semester 5</option>
+                            <option value="6">Semester 6</option>
+                            <option value="7">Semester 7</option>
+                            <option value="8">Semester 8</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-black text-primary uppercase tracking-caps mb-2">Department *</label>
+                        <select name="Department" class="w-full px-4 py-3 rounded-xl border border-primary/20 bg-page-bg focus:outline-none focus:ring-2 focus:ring-primary-light" required>
+                            <option value="CS">Computer Science</option>
+                            <option value="MATH">Mathematics</option>
+                            <option value="PHY">Physics</option>
+                            <option value="ENG">Engineering</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-4 pt-4">
+                    <a href="/Dashboard/TeacherDashboard" class="px-6 py-2.5 rounded-xl border border-primary/20 text-primary-dark/60 font-semibold text-sm hover:bg-page-bg transition-all">Cancel</a>
+                    <button type="submit" class="btn-primary text-white px-8 py-2.5 rounded-xl font-bold text-sm hover:opacity-90 transition-all">Create Class</button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <footer class="bg-white border-t border-primary/10 py-8 px-8 mt-12">
+        <div class="max-w-7xl mx-auto text-center">
+            <p class="text-[10px] font-bold text-primary/40 uppercase tracking-[0.4em]">© 2026 Academic Portal</p>
+        </div>
+    </footer>
+</body>
+</html>

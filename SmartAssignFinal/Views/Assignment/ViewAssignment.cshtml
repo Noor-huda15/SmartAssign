@@ -1,0 +1,362 @@
+﻿@using SmartAssignFinal.Models
+@{
+    ViewData["Title"] = "Assignment Details";
+    Layout = null;
+    var assignment = ViewBag.Assignment as Assignment;
+    var submissions = ViewBag.Submissions as List<Submission> ?? new List<Submission>();
+    var userRole = ViewBag.UserRole as string;
+    var studentSubmission = ViewBag.StudentSubmission as Submission;
+    var userName = ViewBag.UserName as string ?? "User";
+    var questions = ViewBag.Questions as List<Question> ?? new List<Question>();
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Assignment Details — SmartAssign</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fdfafb;
+            color: #450920;
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #a53860 0%, #450920 100%);
+        }
+
+        .tracking-ultra {
+            letter-spacing: -0.045em;
+        }
+
+        .tracking-caps {
+            letter-spacing: 0.15em;
+        }
+
+        .detail-card {
+            background: #ffffff;
+            border: 1px solid rgba(165, 56, 96, 0.12);
+            border-radius: 2rem;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <nav class="bg-white border-b border-primary/10 sticky top-0 z-50 px-8 h-20 flex items-center justify-between">
+        <div class="flex items-center gap-10">
+            <span class="text-2xl font-black tracking-ultra text-primary-dark">SmartAssign<span class="text-primary">.</span></span>
+            <div class="h-8 w-px bg-gray-100 hidden md:block"></div>
+            <span class="text-[10px] font-black uppercase tracking-[0.2em] text-primary/40">
+                @(userRole == "Teacher" ? "Instructor Portal" : "Student Portal")
+            </span>
+        </div>
+        <div class="flex items-center gap-6">
+            <div class="text-right hidden sm:block">
+                <p class="text-[12px] font-black text-primary-dark tracking-tight leading-none">@userName</p>
+                <p class="text-[9px] font-bold text-primary uppercase tracking-widest mt-1">@(userRole == "Teacher" ? "Faculty" : "Learner")</p>
+            </div>
+            <div class="w-10 h-10 rounded-full gradient-bg flex items-center justify-center text-white font-bold border-2 border-white shadow-sm">
+                @(userName.Length > 0 ? userName.Substring(0, 1).ToUpper() : (userRole == "Teacher" ? "T" : "S"))
+            </div>
+            <div class="h-6 w-px bg-primary/10 mx-2"></div>
+            <a href="/Account/Logout" class="flex items-center gap-2 text-[11px] font-black uppercase tracking-caps text-primary hover:text-primary-dark transition">
+                <span class="material-symbols-outlined !text-lg">logout</span> Sign Out
+            </a>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto w-full px-6 py-12 flex-grow">
+        <!-- Hero Section -->
+        <div class="gradient-bg rounded-[2.5rem] p-10 text-white shadow-xl mb-12">
+            <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-8">
+                <div class="flex-1">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="bg-white/10 backdrop-blur-md border border-white/20 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest text-white">
+                            @(assignment?.Class?.Title ?? "Course")
+                        </span>
+                        <span class="text-white/60 text-[11px] font-bold uppercase tracking-widest">ID: ASGN-@assignment?.Id</span>
+                    </div>
+                    <h1 class="text-4xl md:text-5xl font-black tracking-ultra mb-4">@assignment?.Title</h1>
+                    <p class="text-white/70 text-sm font-medium max-w-2xl leading-relaxed">
+                        @(string.IsNullOrEmpty(assignment?.Description) ? "Assignment guidelines and criteria." : assignment?.Description)
+                    </p>
+                    <div class="flex flex-wrap gap-6 mt-8 pt-6 border-t border-white/10">
+                        <div class="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-white/90">
+                            <span class="material-symbols-outlined !text-base">calendar_today</span>
+                            Due @(assignment?.DueDate.ToString("MMM dd, yyyy") ?? "N/A")
+                        </div>
+                        <div class="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-white/90">
+                            <span class="material-symbols-outlined !text-base">grade</span>
+                            @(assignment?.MaxMarks ?? 0) Points
+                        </div>
+                    </div>
+                </div>
+                @if (userRole == "Teacher")
+                {
+                    <div class="flex gap-3">
+                        <a href="/Assignment/Edit/@assignment?.Id" class="bg-primary text-primary-dark px-6 py-3.5 rounded-2xl font-black text-[11px] uppercase tracking-caps hover:bg-primary-light hover:text-primary transition-all shadow-lg">Edit</a>
+                        <a href="/Assignment/Delete/@assignment?.Id" class="bg-white/10 backdrop-blur-md border border-white/20 px-6 py-3.5 rounded-2xl font-black text-[11px] uppercase tracking-caps text-white hover:bg-red-500/40 transition-all">Delete</a>
+                    </div>
+                }
+            </div>
+        </div>
+
+        @if (userRole == "Student")
+        {
+            <!-- STUDENT VIEW -->
+            <div class="detail-card bg-white overflow-hidden">
+                <div class="p-8 border-b border-primary/5">
+                    <h2 class="text-[11px] font-black uppercase tracking-caps text-primary">Your Submission</h2>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-page-bg/50 border-b border-primary/5">
+                                <th class="p-6 text-[10px] font-black text-primary-dark/40 uppercase tracking-widest">File</th>
+                                <th class="p-6 text-[10px] font-black text-primary-dark/40 uppercase tracking-widest">Submitted</th>
+                                <th class="p-6 text-[10px] font-black text-primary-dark/40 uppercase tracking-widest">Plagiarism</th>
+                                <th class="p-6 text-[10px] font-black text-primary-dark/40 uppercase tracking-widest">Grade</th>
+                                <th class="p-6 text-[10px] font-black text-primary-dark/40 uppercase tracking-widest">Feedback</th>
+                                <th class="p-6 text-[10px] font-black text-primary-dark/40 uppercase tracking-widest text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-primary/5">
+                            @if (studentSubmission != null)
+                            {
+                                var plagScore = studentSubmission.PlagiarismScore ?? 0;
+                                var plagColor = plagScore > 50 ? "bg-red-500" : (plagScore > 25 ? "bg-orange-500" : "bg-green-500");
+                                var plagTextColor = plagScore > 50 ? "text-red-500" : (plagScore > 25 ? "text-orange-500" : "text-green-600");
+                                <tr class="hover:bg-page-bg transition">
+                                    <td class="p-6"><a href="/Submission/ViewFile/@studentSubmission.Id" target="_blank" class="text-primary hover:underline flex items-center gap-1 text-sm"><span class="material-symbols-outlined !text-sm">description</span> @studentSubmission.FileName</a></td>
+                                    <td class="p-6 text-[12px] font-medium text-primary-dark/40">@studentSubmission.SubmittedAt.ToString("MMM dd, yyyy")</td>
+                                    <td class="p-6"><div class="flex items-center gap-2"><div class="h-1.5 w-16 bg-primary/10 rounded-full overflow-hidden"><div class="h-full @plagColor" style="width: @plagScore%"></div></div><span class="text-[10px] font-black @plagTextColor">@plagScore.ToString("F0")%</span></div></td>
+                                    <td class="p-6">
+                                        @if (studentSubmission.Grade.HasValue)
+                                        {
+                                            <span class="text-sm font-black text-primary-dark">@studentSubmission.Grade / @assignment?.MaxMarks</span>
+                                        }
+                                        else
+                                        {
+
+                                            <span class="text-[10px] font-black text-primary-dark/20 uppercase">Pending</span>
+                                        }
+                                    </td>
+                                    <td class="p-6">
+                                        @if (!string.IsNullOrEmpty(studentSubmission.Feedback))
+                                        {
+                                            <span class="text-sm text-primary-dark/70 italic">@studentSubmission.Feedback</span>
+                                        }
+                                        else
+                                        {
+
+                                            <span class="text-[10px] font-black text-primary-dark/20 uppercase">—</span>
+                                        }
+                                    </td>
+                                    <td class="p-6 text-right">
+                                        @if (!studentSubmission.Grade.HasValue)
+                                        {
+                                            <a href="/Submission/Delete/@studentSubmission.Id" class="text-red-400 text-[11px] font-black uppercase tracking-widest hover:text-red-600 transition">Cancel</a>
+                                        }
+                                        else
+                                        {
+
+                                            <span class="text-[10px] font-black text-green-500 uppercase">Completed</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="6" class="p-12 text-center">
+                                        <span class="material-symbols-outlined !text-4xl text-primary/20 mb-3 block">pending</span>
+                                        <p class="text-primary-dark/40 text-sm mb-4">No submission yet</p>
+                                        <a href="/Submission/Create?assignmentId=@assignment?.Id" class="inline-block gradient-bg text-white px-6 py-2.5 rounded-xl text-[11px] font-black uppercase tracking-caps shadow-lg">Submit Assignment</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+        else
+        {
+            <!-- TEACHER VIEW -->
+            <div class="detail-card bg-white overflow-hidden">
+                <div class="p-8 border-b border-primary/5 flex justify-between items-center">
+                    <h2 class="text-[11px] font-black uppercase tracking-caps text-primary">Student Submissions</h2>
+                    <a href="/Assignment/ExportGrades/@assignment?.Id" class="text-[10px] font-black text-primary-light uppercase tracking-widest hover:text-primary transition flex items-center gap-2"><span class="material-symbols-outlined !text-sm">download</span> Export CSV</a>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-page-bg/50 border-b border-primary/5">
+                                <th class="p-6 text-[10px] font-black text-primary-dark/40 uppercase tracking-widest">Student</th>
+                                <th class="p-6 text-[10px] font-black text-primary-dark/40 uppercase tracking-widest">File</th>
+                                <th class="p-6 text-[10px] font-black text-primary-dark/40 uppercase tracking-widest">Submitted</th>
+                                <th class="p-6 text-[10px] font-black text-primary-dark/40 uppercase tracking-widest">Plagiarism</th>
+                                <th class="p-6 text-[10px] font-black text-primary-dark/40 uppercase tracking-widest">Grade</th>
+                                <th class="p-6 text-[10px] font-black text-primary-dark/40 uppercase tracking-widest text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-primary/5">
+                            @foreach (var s in submissions.OrderByDescending(s => s.SubmittedAt))
+                            {
+                                var score = s.PlagiarismScore ?? 0;
+                                var scoreColor = score > 50 ? "bg-red-500" : (score > 25 ? "bg-orange-500" : "bg-green-500");
+                                var scoreTextColor = score > 50 ? "text-red-500" : (score > 25 ? "text-orange-500" : "text-green-600");
+                                <tr class="hover:bg-page-bg transition">
+                                    <td class="p-6"><div class="flex items-center gap-3"><div class="w-8 h-8 rounded-full gradient-bg flex items-center justify-center text-white text-[10px] font-black">@(s.Student?.Name?.Substring(0, 1).ToUpper() ?? "S")</div><span class="font-bold text-primary-dark">@s.Student?.Name</span></div></td>
+                                    <td class="p-6"><a href="/Submission/ViewFile/@s.Id" target="_blank" class="text-primary hover:underline flex items-center gap-1 text-sm"><span class="material-symbols-outlined !text-sm">description</span> @s.FileName</a></td>
+                                    <td class="p-6 text-[12px] font-medium text-primary-dark/40">@s.SubmittedAt.ToString("MMM dd, yyyy")</td>
+                                    <td class="p-6"><div class="flex items-center gap-2"><div class="h-1.5 w-16 bg-primary/10 rounded-full overflow-hidden"><div class="h-full @scoreColor" style="width: @score%"></div></div><span class="text-[10px] font-black @scoreTextColor">@score%</span></div></td>
+                                    <td class="p-6">
+                                        @if (s.Grade.HasValue)
+                                        {
+                                            <span class="text-sm font-black text-primary-dark">@s.Grade / @assignment?.MaxMarks</span>
+                                        }
+                                        else
+                                        {
+
+                                            <span class="text-[10px] font-black text-primary-dark/20 uppercase">Pending</span>
+                                        }
+                                    </td>
+                                    <td class="p-6 text-right"><div class="flex justify-end gap-3"><a href="/Submission/CheckPlagiarism/@s.Id" class="px-4 py-2 border border-primary/20 text-primary rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-primary/5 transition">Check</a><a href="/Submission/Grade/@s.Id" class="inline-block gradient-bg text-white px-5 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-md hover:scale-105 transition">Grade</a></div></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+
+        <!-- Q&A SECTION -->
+        <div class="mt-16">
+            <div class="flex items-center gap-4 mb-8">
+                <h2 class="text-[11px] font-black uppercase tracking-caps text-primary-dark/40">Questions & Answers</h2>
+                <div class="h-px flex-1 bg-primary/10"></div>
+            </div>
+
+            @if (userRole == "Student")
+            {
+                <div class="detail-card p-6 mb-8">
+                    <h3 class="text-sm font-bold text-primary-dark mb-4 flex items-center gap-2">
+                        <span class="material-symbols-outlined !text-base">help</span> Have a question?
+                    </h3>
+                    <form method="post" action="/Question/Ask" class="flex gap-3">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="assignmentId" value="@assignment?.Id" />
+                        <input type="text" name="questionText" placeholder="Type your question here..." class="flex-1 px-4 py-3 rounded-xl border border-primary/20 bg-page-bg focus:outline-none focus:ring-2 focus:ring-primary-light text-sm" required />
+                        <button type="submit" class="gradient-bg text-white px-6 py-3 rounded-xl font-black text-[11px] uppercase tracking-caps shadow-md hover:scale-105 transition-all">Ask</button>
+                    </form>
+                </div>
+            }
+
+            <div class="space-y-4">
+                @if (questions.Any())
+                {
+                    foreach (var q in questions.OrderByDescending(q => q.AskedAt))
+                    {
+                        <div class="detail-card overflow-hidden">
+                            <!-- Question -->
+                            <div class="p-5 bg-primary/5 border-b border-primary/10">
+                                <div class="flex justify-between items-start">
+                                    <div class="flex items-start gap-3 flex-1">
+                                        <div class="w-8 h-8 rounded-full gradient-bg flex items-center justify-center text-white text-[10px] font-black">@(q.Student?.Name?.Substring(0, 1).ToUpper() ?? "S")</div>
+                                        <div class="flex-1">
+                                            <div class="flex items-center gap-2">
+                                                <span class="font-bold text-primary-dark text-sm">@q.Student?.Name</span>
+                                                <span class="text-[9px] font-black text-primary/40 uppercase tracking-widest">asked @q.AskedAt.ToString("MMM dd, yyyy")</span>
+                                            </div>
+                                            <p class="text-primary-dark/70 text-sm mt-1">@q.QuestionText</p>
+                                        </div>
+                                    </div>
+                                    @if (userRole == "Teacher" || (userRole == "Student" && q.StudentId == ViewBag.UserId))
+                                    {
+                                        <form method="post" action="/Question/Delete" onsubmit="return confirm('Delete this question?')">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="questionId" value="@q.Id" />
+                                            <button type="submit" class="text-red-400 hover:text-red-600 transition"><span class="material-symbols-outlined !text-base">delete</span></button>
+                                        </form>
+                                    }
+                                </div>
+                            </div>
+
+                            <!-- Answer Section -->
+                            @if (!string.IsNullOrEmpty(q.AnswerText))
+                            {
+                                <div class="p-5 ml-8 border-l-2 border-primary/20 bg-page-bg/30">
+                                    <div class="flex items-start gap-3">
+                                        <div class="w-7 h-7 rounded-full bg-primary/20 flex items-center justify-center text-primary text-[9px] font-black">
+                                            <span class="material-symbols-outlined !text-sm">school</span>
+                                        </div>
+                                        <div class="flex-1">
+                                            <div class="flex items-center gap-2">
+                                                <!-- SHOW TEACHER NAME HERE -->
+                                                <span class="font-bold text-primary text-sm">@(assignment?.Class?.Teacher?.Name ?? "Teacher")</span>
+                                                <span class="text-[9px] font-black text-primary/40 uppercase tracking-widest">answered @q.AnsweredAt?.ToString("MMM dd, yyyy")</span>
+                                            </div>
+                                            <p class="text-primary-dark/70 text-sm mt-1">@q.AnswerText</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                            else if (userRole == "Teacher")
+                            {
+                                <div class="p-5 ml-8 bg-soft-apricot/10">
+                                    <form method="post" action="/Question/Answer" class="flex gap-3">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="questionId" value="@q.Id" />
+                                        <input type="text" name="answerText" placeholder="Write an answer..." class="flex-1 px-4 py-2 rounded-xl border border-primary/20 bg-white focus:outline-none focus:ring-2 focus:ring-primary-light text-sm" required />
+                                        <button type="submit" class="gradient-bg text-white px-5 py-2 rounded-xl font-black text-[10px] uppercase tracking-caps shadow-md hover:scale-105 transition-all"> @userName</button>
+                                    </form>
+                                </div>
+                            }
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="detail-card p-12 text-center">
+                        <span class="material-symbols-outlined !text-5xl text-primary/20 mb-3 block">forum</span>
+                        <p class="text-primary-dark/40 text-sm">No questions yet.</p>
+                        @if (userRole == "Student")
+                        {
+                            <p class="text-[10px] text-primary-dark/30 mt-2">Ask a question using the form above.</p>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+        <!-- Back Link -->
+        <div class="mt-16 text-center">
+            <a href="/Class/ViewClass/@assignment?.ClassId" class="text-[10px] font-black text-primary-dark/30 uppercase tracking-[0.4em] hover:text-primary transition-all flex items-center justify-center gap-3">
+                <span class="material-symbols-outlined !text-base">west</span> Back to Class
+            </a>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-primary/10 py-12 px-8 mt-16">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
+            <div class="flex flex-col items-center md:items-start">
+                <span class="text-xl font-black tracking-ultra text-primary-dark mb-2">SmartAssign<span class="text-primary">.</span></span>
+                <p class="text-[10px] font-bold text-primary-dark/30 uppercase tracking-[0.2em]">Assignment Management System</p>
+            </div>
+            <div class="flex items-center gap-10">
+                <a href="#" class="text-[11px] font-black uppercase tracking-caps text-primary-dark/40 hover:text-primary transition">Privacy Policy</a>
+                <a href="#" class="text-[11px] font-black uppercase tracking-caps text-primary-dark/40 hover:text-primary transition">Support</a>
+            </div>
+            <div class="text-[10px] font-bold text-primary/40 uppercase tracking-[0.4em]">© 2026 Academic Portal</div>
+        </div>
+    </footer>
+
+</body>
+</html>

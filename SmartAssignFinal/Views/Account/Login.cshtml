@@ -1,0 +1,132 @@
+﻿@{
+    ViewData["Title"] = "Login";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    body {
+        background-color: #fdfafb; /* Soft cream/rose tint */
+        -webkit-font-smoothing: antialiased;
+    }
+
+    .tracking-tighter {
+        letter-spacing: -0.05em;
+    }
+
+    .tracking-widest-caps {
+        letter-spacing: 0.15em;
+    }
+
+    /* The "Main Container" - using a subtle border and no heavy shadow */
+    .auth-surface {
+        background: #ffffff;
+        border: 1px solid rgba(165, 56, 96, 0.08);
+        border-radius: 40px;
+        padding: 60px;
+        width: 100%;
+        max-width: 460px;
+    }
+
+    /* Modern inputs: Soft background instead of harsh white or lines */
+    .input-field {
+        width: 100%;
+        padding: 16px 20px;
+        background-color: #fcf8f9;
+        border: 1px solid transparent;
+        border-radius: 16px;
+        font-size: 14px;
+        font-weight: 500;
+        color: #450920;
+        transition: all 0.3s ease;
+    }
+
+        .input-field:focus {
+            outline: none;
+            background-color: #ffffff;
+            border-color: #da627d;
+            box-shadow: 0 0 0 4px rgba(218, 98, 125, 0.05);
+        }
+
+        .input-field::placeholder {
+            color: rgba(69, 9, 32, 0.2);
+        }
+
+    .btn-submit {
+        background-color: #450920;
+        color: #ffffff;
+        width: 100%;
+        padding: 18px;
+        border-radius: 16px;
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+        transition: all 0.3s ease;
+    }
+
+        .btn-submit:hover {
+            background-color: #a53860;
+            transform: translateY(-1px);
+        }
+
+    .label-style {
+        display: block;
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: rgba(69, 9, 32, 0.4);
+        margin-bottom: 8px;
+        margin-left: 4px;
+    }
+</style>
+
+<div class="min-h-[90vh] flex items-center justify-center p-6">
+    <div class="auth-surface">
+
+        <div class="text-center mb-12">
+            <h1 class="text-3xl font-black tracking-tighter text-primary-dark">
+                SmartAssign<span class="text-primary-light">.</span>
+            </h1>
+            <p class="text-[13px] font-medium text-primary-dark/30 mt-2">Personal Academic Access</p>
+        </div>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="mb-8 p-4 bg-primary/5 rounded-2xl border border-primary/10 text-center">
+                <p class="text-[10px] font-bold text-primary uppercase tracking-widest">@ViewBag.Error</p>
+            </div>
+        }
+
+        <form method="post" class="space-y-6">
+            <div>
+                <label class="label-style">Identity</label>
+                <input type="email" name="email" class="input-field" placeholder="Email Address" required />
+            </div>
+
+            <div>
+                <div class="flex justify-between items-center">
+                    <label class="label-style">Access Key</label>
+                </div>
+                <input type="password" name="password" class="input-field" placeholder="••••••••" required />
+            </div>
+
+            <div class="text-right">
+                <a href="#" class="text-[10px] font-bold text-primary-dark/20 hover:text-primary uppercase tracking-widest transition-colors">Trouble signing in?</a>
+            </div>
+
+            <div class="pt-4">
+                <button type="submit" class="btn-submit">
+                    Sign In
+                </button>
+            </div>
+        </form>
+
+        <div class="mt-12 pt-8 border-t border-gray-50 text-center">
+            <p class="text-[11px] font-bold text-primary-dark/20 uppercase tracking-widest-caps">
+                New to the platform?
+                <a href="/Account/Register" class="text-primary hover:text-primary-dark ml-2 transition-colors underline underline-offset-4 decoration-1">Register Account</a>
+            </p>
+        </div>
+    </div>
+</div>

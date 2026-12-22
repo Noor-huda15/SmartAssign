@@ -1,0 +1,191 @@
+﻿@{
+    ViewData["Title"] = "Register";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    body {
+        background-color: #fdfafb; /* Soft cream/rose tint */
+        -webkit-font-smoothing: antialiased;
+    }
+
+    .tracking-tighter {
+        letter-spacing: -0.05em;
+    }
+
+    .tracking-widest-caps {
+        letter-spacing: 0.15em;
+    }
+
+    /* The "Main Container" */
+    .auth-surface {
+        background: #ffffff;
+        border: 1px solid rgba(165, 56, 96, 0.08);
+        border-radius: 40px;
+        padding: 60px;
+        width: 100%;
+        max-width: 520px; /* Slightly wider for registration fields */
+    }
+
+    /* Modern inputs: Soft background */
+    .input-field {
+        width: 100%;
+        padding: 14px 20px;
+        background-color: #fcf8f9;
+        border: 1px solid transparent;
+        border-radius: 14px;
+        font-size: 14px;
+        font-weight: 500;
+        color: #450920;
+        transition: all 0.3s ease;
+    }
+
+        .input-field:focus {
+            outline: none;
+            background-color: #ffffff;
+            border-color: #da627d;
+            box-shadow: 0 0 0 4px rgba(218, 98, 125, 0.05);
+        }
+
+    /* Custom select styling to match inputs */
+    select.input-field {
+        cursor: pointer;
+        appearance: none;
+        background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a53860' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right 1rem center;
+        background-size: 1em;
+    }
+
+    .btn-submit {
+        background-color: #450920;
+        color: #ffffff;
+        width: 100%;
+        padding: 18px;
+        border-radius: 16px;
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+        transition: all 0.3s ease;
+    }
+
+        .btn-submit:hover {
+            background-color: #a53860;
+            transform: translateY(-1px);
+        }
+
+    .label-style {
+        display: block;
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: rgba(69, 9, 32, 0.4);
+        margin-bottom: 6px;
+        margin-left: 4px;
+    }
+</style>
+
+<div class="min-h-screen flex items-center justify-center p-6 py-20">
+    <div class="auth-surface">
+
+        <div class="text-center mb-12">
+            <h1 class="text-3xl font-black tracking-tighter text-primary-dark">
+                SmartAssign<span class="text-primary-light">.</span>
+            </h1>
+            <p class="text-[13px] font-medium text-primary-dark/30 mt-2">Create your academic profile</p>
+        </div>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="mb-8 p-4 bg-primary/5 rounded-2xl border border-primary/10 text-center">
+                <p class="text-[10px] font-bold text-primary uppercase tracking-widest">@ViewBag.Error</p>
+            </div>
+        }
+
+        <form method="post" class="space-y-5">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="md:col-span-2">
+                    <label class="label-style">Full Name</label>
+                    <input type="text" name="Name" class="input-field" placeholder="First and Last Name" required />
+                </div>
+
+                <div class="md:col-span-2">
+                    <label class="label-style">Identity Email</label>
+                    <input type="email" name="Email" class="input-field" placeholder="university@edu.com" required />
+                </div>
+
+                <div class="md:col-span-2">
+                    <label class="label-style">Security Key</label>
+                    <input type="password" name="Password" class="input-field" placeholder="Create Password" required />
+                </div>
+
+                <div class="md:col-span-2">
+                    <label class="label-style">Academic Role</label>
+                    <select name="role" id="roleSelect" class="input-field">
+                        <option value="Student">Student</option>
+                        <option value="Teacher">Instructor</option>
+                    </select>
+                </div>
+
+                <div id="studentFields" class="md:col-span-2 grid grid-cols-2 gap-5">
+                    <div>
+                        <label class="label-style">Department</label>
+                        <select name="Department" class="input-field">
+                            <option value="CS">Computer Science</option>
+                            <option value="MATH">Mathematics</option>
+                            <option value="PHY">Physics</option>
+                            <option value="ENG">Engineering</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="label-style">Term</label>
+                        <select name="Semester" class="input-field">
+                            @for (int i = 1; i <= 8; i++)
+                            {
+                                <option value="@i">Semester @i</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div id="teacherFields" class="md:col-span-2" style="display:none;">
+                    <label class="label-style">Faculty Department</label>
+                    <select name="Department" class="input-field">
+                        <option value="CS">Computer Science</option>
+                        <option value="MATH">Mathematics</option>
+                        <option value="PHY">Physics</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="pt-6">
+                <button type="submit" class="btn-submit">
+                    Create Account
+                </button>
+            </div>
+        </form>
+
+        <div class="mt-12 pt-8 border-t border-gray-50 text-center">
+            <p class="text-[11px] font-bold text-primary-dark/20 uppercase tracking-widest-caps">
+                Already registered?
+                <a href="/Account/Login" class="text-primary hover:text-primary-dark ml-2 transition-colors underline underline-offset-4 decoration-1">Sign In</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('roleSelect').addEventListener('change', function() {
+        const student = document.getElementById('studentFields');
+        const teacher = document.getElementById('teacherFields');
+        if (this.value === 'Student') {
+            student.style.display = 'grid';
+            teacher.style.display = 'none';
+        } else {
+            student.style.display = 'none';
+            teacher.style.display = 'block';
+        }
+    });
+</script>

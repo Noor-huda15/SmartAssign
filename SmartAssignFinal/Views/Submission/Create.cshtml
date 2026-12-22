@@ -1,0 +1,165 @@
+﻿@using SmartAssignFinal.Models
+@{
+    Layout = null;
+    var assignment = ViewBag.Assignment as Assignment;
+    var userName = ViewBag.UserName as string ?? "Student";
+    var userRole = ViewBag.UserRole as string ?? "Student";
+    var firstInitial = userName.Length > 0 && userName != "Student" && userName != "Professor" ? userName.Substring(0, 1).ToUpper() : "S";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Submit Assignment — SmartAssign</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#a53860",
+                        "primary-dark": "#450920",
+                        "page-bg": "#f2eeee",
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f2eeee;
+            color: #450920;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .hero-gradient {
+            background: linear-gradient(135deg, #a53860 0%, #450920 100%);
+        }
+
+        .pro-card {
+            background: #ffffff;
+            border: 1.5px solid rgba(69, 9, 32, 0.15);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .tracking-ultra {
+            letter-spacing: -0.045em;
+        }
+
+        .tracking-caps {
+            letter-spacing: 0.15em;
+        }
+
+        .upload-zone {
+            border: 2px dashed rgba(165, 56, 96, 0.2);
+            transition: all 0.3s ease;
+        }
+
+            .upload-zone:hover {
+                border-color: #a53860;
+                background: rgba(165, 56, 96, 0.02);
+            }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- NAVBAR WITH USERNAME -->
+    <nav class="bg-white border-b border-primary/10 sticky top-0 z-50 px-8 h-20 flex items-center justify-between">
+        <div class="flex items-center gap-8">
+            <span class="text-2xl font-black tracking-ultra text-primary-dark">SmartAssign<span class="text-primary">.</span></span>
+            <a href="/Assignment/ViewAssignment/@assignment?.Id" class="text-[11px] font-black uppercase tracking-caps text-primary/60 hover:text-primary transition flex items-center gap-2">
+                <span class="material-symbols-outlined !text-sm">arrow_back</span> Return to Assignment
+            </a>
+        </div>
+        <div class="flex items-center gap-6">
+            <div class="text-right hidden sm:block">
+                <p class="text-[12px] font-black text-primary-dark tracking-tight leading-none">@userName</p>
+                <p class="text-[9px] font-bold text-primary uppercase tracking-widest mt-1">Student</p>
+            </div>
+            <div class="w-10 h-10 rounded-full hero-gradient flex items-center justify-center text-white font-black border-2 border-white shadow-sm">@firstInitial</div>
+            <a href="/Account/Logout" class="flex items-center gap-2 text-[11px] font-black uppercase tracking-caps text-primary hover:text-primary-dark transition-all">
+                <span class="material-symbols-outlined !text-lg">logout</span> Logout
+            </a>
+        </div>
+    </nav>
+
+    <main class="max-w-3xl mx-auto px-6 py-12 flex-grow w-full">
+
+        <div class="hero-gradient rounded-[2.5rem] p-10 text-white shadow-2xl mb-12">
+            <h1 class="text-4xl font-black tracking-ultra mb-4">Finalize Submission</h1>
+            <p class="text-white/70 text-sm font-medium mb-8">@assignment?.Title</p>
+            <div class="grid grid-cols-2 gap-6 pt-6 border-t border-white/10">
+                <div>
+                    <p class="text-[9px] font-black text-white/40 uppercase tracking-widest mb-1">Closing Date</p>
+                    <p class="text-sm font-bold">@assignment?.DueDate.ToString("MMMM dd, yyyy")</p>
+                </div>
+                <div>
+                    <p class="text-[9px] font-black text-white/40 uppercase tracking-widest mb-1">Max Evaluation</p>
+                    <p class="text-sm font-bold">@assignment?.MaxMarks Points</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="pro-card rounded-[2.5rem] p-10">
+            @if (TempData["Error"] != null)
+            {
+                <div class="bg-red-50 border border-red-100 text-primary-dark text-xs font-bold p-4 rounded-xl mb-8 flex items-center gap-3">
+                    <span class="material-symbols-outlined !text-base">error</span> @TempData["Error"]
+                </div>
+            }
+
+            <form method="post" enctype="multipart/form-data" class="space-y-8">
+                <input type="hidden" name="assignmentId" value="@assignment?.Id" />
+
+                <div>
+                    <label class="block text-[10px] font-black text-primary-dark/40 uppercase tracking-widest mb-4">Digital Manuscript (PDF Only)</label>
+                    <div class="upload-zone rounded-3xl p-12 text-center cursor-pointer" onclick="document.getElementById('fileInput').click()">
+                        <div class="w-16 h-16 bg-primary/5 rounded-2xl flex items-center justify-center text-primary mx-auto mb-4">
+                            <span class="material-symbols-outlined !text-3xl">cloud_upload</span>
+                        </div>
+                        <p class="text-sm font-bold text-primary-dark mb-1">Select file to upload</p>
+                        <p class="text-[10px] font-black text-primary-dark/30 uppercase tracking-widest">or drag and drop here</p>
+                        <input type="file" name="file" id="fileInput" class="hidden" accept=".pdf" required />
+                    </div>
+                    <div id="fileName" class="mt-4 p-4 bg-green-50 rounded-2xl border border-green-100 hidden">
+                        <div class="flex items-center gap-3">
+                            <span class="material-symbols-outlined text-green-600">check_circle</span>
+                            <span id="nameText" class="text-xs font-bold text-green-800 uppercase tracking-tight"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-6 flex items-center justify-end gap-6">
+                    <a href="/Assignment/ViewAssignment/@assignment?.Id" class="text-[10px] font-black text-primary-dark/30 uppercase tracking-widest hover:text-primary transition-all">Cancel</a>
+                    <button type="submit" class="hero-gradient text-white px-10 py-4 rounded-2xl font-black text-[11px] uppercase tracking-caps shadow-2xl shadow-primary/30 hover:scale-105 transition-all">
+                        Release Submission
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <footer class="py-12 text-center">
+        <p class="text-[10px] font-black text-primary-dark/20 uppercase tracking-[0.5em]">SmartAssign Platform • Excellence in Education</p>
+    </footer>
+
+    <script>
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            var fileName = e.target.files[0]?.name;
+            var fileNameDiv = document.getElementById('fileName');
+            var nameText = document.getElementById('nameText');
+            if (fileName) {
+                nameText.textContent = 'Ready: ' + fileName;
+                fileNameDiv.classList.remove('hidden');
+            } else {
+                fileNameDiv.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>

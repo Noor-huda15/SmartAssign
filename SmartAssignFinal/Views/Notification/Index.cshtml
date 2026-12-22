@@ -1,0 +1,291 @@
+﻿@using SmartAssignFinal.Models
+@{
+    ViewData["Title"] = "Notifications";
+    Layout = null;
+    var notifications = ViewBag.Notifications as List<Notification> ?? new List<Notification>();
+    var unreadCount = notifications.Count(n => !n.IsRead);
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Notifications — SmartAssign</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fdfafb;
+            color: #450920;
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #a53860 0%, #450920 100%);
+        }
+
+        .notification-card {
+            background: white;
+            border: 1px solid #f0d8d8;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+
+            .notification-card:hover {
+                transform: translateX(5px);
+                box-shadow: 0 8px 25px rgba(165, 56, 96, 0.08);
+                border-color: #da627d;
+            }
+
+        .unread-dot {
+            width: 10px;
+            height: 10px;
+            background: #a53860;
+            border-radius: 50%;
+            display: inline-block;
+            margin-left: 8px;
+            box-shadow: 0 0 0 2px rgba(165, 56, 96, 0.2);
+        }
+
+        .btn-outline {
+            border: 1px solid #f0d8d8;
+            background: white;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+            .btn-outline:hover {
+                border-color: #a53860;
+                background: #fef9e7;
+            }
+
+        .checkbox {
+            width: 18px;
+            height: 18px;
+            border: 2px solid #da627d;
+            border-radius: 5px;
+            cursor: pointer;
+            accent-color: #a53860;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Navbar -->
+    <div class="bg-white border-b border-primary/10 sticky top-0 z-50 px-6 py-4 flex items-center justify-between shadow-sm">
+        <div class="flex items-center gap-6">
+            <span class="text-xl font-bold text-primary-dark">SmartAssign<span class="text-primary">.</span></span>
+            <a href="/Dashboard/Dashboard" class="text-xs font-semibold text-primary/60 hover:text-primary flex items-center gap-1">← Back to Dashboard</a>
+        </div>
+        <div class="flex items-center gap-4">
+            <div class="text-right hidden sm:block">
+                <p class="text-xs font-bold text-primary-dark">Notifications</p>
+                <p class="text-[10px] font-bold text-primary/50">Stay updated</p>
+            </div>
+            <div class="w-9 h-9 rounded-full gradient-bg flex items-center justify-center text-white font-bold text-sm">N</div>
+            <a href="/Account/Logout" class="text-[10px] font-bold text-primary/40 hover:text-primary">Logout</a>
+        </div>
+    </div>
+
+    <main class="max-w-4xl mx-auto px-6 py-8 flex-grow w-full">
+
+        <!-- Header -->
+        <div class="flex justify-between items-center mb-6">
+            <div>
+                <h1 class="text-2xl font-bold text-primary-dark">Notifications</h1>
+                <p class="text-xs text-primary/50 mt-1">Stay updated with your assignments and grades</p>
+            </div>
+            <div class="gradient-bg rounded-full px-4 py-2 text-white text-sm font-bold shadow-md">
+                @unreadCount Unread
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap justify-between items-center gap-3 mb-5 pb-3 border-b border-primary/10">
+            <div class="flex items-center gap-3">
+                <label class="flex items-center gap-2 cursor-pointer text-xs text-primary-dark/60">
+                    <input type="checkbox" id="selectAllCheckbox" class="checkbox"> Select All
+                </label>
+                <div class="w-px h-4 bg-primary/20"></div>
+                <button onclick="markSelected()" class="text-xs text-primary hover:text-primary-dark">Mark Read</button>
+                <button onclick="deleteSelected()" class="text-xs text-red-400 hover:text-red-600">Delete</button>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="markAllRead()" class="btn-outline px-3 py-1.5 rounded-lg text-[10px] font-bold text-primary/60">Mark All Read</button>
+                <button onclick="deleteAllRead()" class="btn-outline px-3 py-1.5 rounded-lg text-[10px] font-bold text-red-400/60">Clear Read</button>
+            </div>
+        </div>
+
+        <!-- Notifications List -->
+        @if (notifications.Any())
+        {
+            <div class="space-y-3">
+                @foreach (var n in notifications.OrderByDescending(n => n.CreatedAt))
+                {
+                    <div class="notification-card p-4 cursor-pointer" data-id="@n.Id" data-link="@n.Link">
+                        <div class="flex items-start gap-3">
+                            <!-- Checkbox -->
+                            <div class="pt-1">
+                                <input type="checkbox" class="checkbox notification-cb" data-id="@n.Id">
+                            </div>
+
+                            <!-- Icon -->
+                            <div class="w-10 h-10 rounded-xl flex-shrink-0 flex items-center justify-center
+                                        @(n.Title.Contains("Grade") ? "bg-green-100" :
+                                                                   (n.Title.Contains("Question") ? "bg-orange-100" :
+                                                                   (n.Title.Contains("Submission") ? "bg-blue-100" : "bg-primary/10")))">
+                                                                                                                                      <span class="material-symbols-outlined text-lg
+                                            @(n.Title.Contains("Grade") ? "text-green-600" :
+                                                                            (n.Title.Contains("Question") ? "text-orange-600" :
+                                                                            (n.Title.Contains("Submission") ? "text-blue-600" : "text-primary")))">
+                                    @(n.Title.Contains("Grade") ? "school" :
+                                                                (n.Title.Contains("Question") ? "chat" :
+                                                                (n.Title.Contains("Submission") ? "upload_file" : "notifications")))
+                        </span>
+                    </div>
+
+                            <!-- Content -->
+                            <div class="flex-1">
+                                <div class="flex flex-wrap justify-between items-start gap-2">
+                                    <h3 class="font-bold text-primary-dark text-sm">
+                                        @n.Title
+                                @if (!n.IsRead)
+                                        {
+                                            <span class="unread-dot"></span>
+                                        }
+                                    </h3>
+                                    <span class="text-[10px] text-primary/40 whitespace-nowrap">
+                                        @{
+                                            var diff = DateTime.Now - n.CreatedAt;
+                                            if (diff.TotalMinutes < 1)
+                                            {
+                                                <text>Just now</text>
+                                            }
+                                            else if (diff.TotalMinutes < 60)
+                                            {
+
+                                                <text>@((int)diff.TotalMinutes) min ago</text>
+                                            }
+                                            else if (diff.TotalHours < 24)
+                                            {
+
+                                                <text>@((int)diff.TotalHours) hours ago</text>
+                                            }
+                                            else if (diff.TotalDays < 7)
+                                            {
+
+                                                <text>@((int)diff.TotalDays) days ago</text>
+                                            }
+                                            else
+                                            {
+
+                                                @n.CreatedAt.ToString("MMM dd")
+                                            }
+                                        }
+                                    </span>
+                                </div>
+                                <p class="text-primary-dark/50 text-xs mt-1 leading-relaxed">@n.Message</p>
+                                <div class="mt-2">
+                                    <span class="text-[10px] font-semibold text-primary hover:underline">View Details →</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <!-- Empty State -->
+            <div class="text-center py-16">
+                <div class="w-20 h-20 bg-primary/5 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <span class="material-symbols-outlined text-4xl text-primary/30">notifications_none</span>
+                </div>
+                <h3 class="text-lg font-bold text-primary-dark mb-2">No notifications yet</h3>
+                <p class="text-primary/40 text-sm">When you receive notifications, they'll appear here</p>
+                <a href="/Dashboard/Dashboard" class="inline-block mt-6 text-primary text-sm font-semibold">Back to Dashboard →</a>
+            </div>
+        }
+    </main>
+
+    <footer class="border-t border-primary/10 py-6 text-center mt-auto">
+        <p class="text-[10px] font-bold text-primary/30">SmartAssign Notification Center</p>
+    </footer>
+
+    <script>
+        // Select All functionality
+        var selectAllCheckbox = document.getElementById('selectAllCheckbox');
+        if (selectAllCheckbox) {
+            selectAllCheckbox.addEventListener('change', function(e) {
+                var checkboxes = document.querySelectorAll('.notification-cb');
+                for (var i = 0; i < checkboxes.length; i++) {
+                    checkboxes[i].checked = e.target.checked;
+                }
+            });
+        }
+
+        function getSelectedIds() {
+            var ids = [];
+            var checkboxes = document.querySelectorAll('.notification-cb:checked');
+            for (var i = 0; i < checkboxes.length; i++) {
+                var id = checkboxes[i].getAttribute('data-id');
+                if (id) ids.push(id);
+            }
+            return ids;
+        }
+
+        function markSelected() {
+            var ids = getSelectedIds();
+            if (ids.length === 0) return;
+            fetch('/Notification/MarkSelectedAsRead', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(ids)
+            }).then(function() { location.reload(); });
+        }
+
+        function deleteSelected() {
+            var ids = getSelectedIds();
+            if (ids.length === 0) return;
+            if (!confirm('Delete selected notifications?')) return;
+            fetch('/Notification/DeleteSelected', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(ids)
+            }).then(function() { location.reload(); });
+        }
+
+        function markAllRead() {
+            if (!confirm('Mark all notifications as read?')) return;
+            fetch('/Notification/MarkAllAsRead', { method: 'POST' }).then(function() { location.reload(); });
+        }
+
+        function deleteAllRead() {
+            if (!confirm('Delete all read notifications?')) return;
+            fetch('/Notification/DeleteAllRead', { method: 'POST' }).then(function() { location.reload(); });
+        }
+
+        // Click on notification card
+        var cards = document.querySelectorAll('.notification-card');
+        for (var i = 0; i < cards.length; i++) {
+            cards[i].addEventListener('click', function(e) {
+                if (e.target.type === 'checkbox') return;
+                var id = this.getAttribute('data-id');
+                var link = this.getAttribute('data-link');
+                if (id && link) {
+                    fetch('/Notification/MarkAsRead/' + id, { method: 'POST' })
+                        .then(function() { window.location.href = link; });
+                }
+            });
+        }
+    </script>
+</body>
+</html>

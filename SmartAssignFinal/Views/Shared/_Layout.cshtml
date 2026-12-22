@@ -1,0 +1,158 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - SmartAssign</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#a53860",
+                        "primary-light": "#da627d",
+                        "primary-dark": "#450920",
+                        "secondary": "#f9dbbd",
+                        "background": "#faf8f5",
+                        "card-bg": "#ffffff",
+                        "border-light": "#f0d8d8",
+                        "text-primary": "#450920",
+                        "text-secondary": "#da627d",
+                        "text-muted": "#a53860",
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #faf8f5;
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #a53860 0%, #450920 100%);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #da627d 0%, #a53860 100%);
+            transition: all 0.3s ease;
+        }
+
+            .btn-primary:hover {
+                opacity: 0.9;
+                transform: translateY(-1px);
+            }
+
+        .card {
+            background: white;
+            border-radius: 1rem;
+            border: 1px solid #f0d8d8;
+            transition: all 0.3s ease;
+        }
+
+            .card:hover {
+                box-shadow: 0 10px 25px -5px rgba(69, 9, 32, 0.08);
+                transform: translateY(-2px);
+            }
+
+        .stat-card {
+            background: white;
+            border-radius: 1rem;
+            border: 1px solid #f0d8d8;
+            padding: 1.5rem;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-background">
+    <nav class="bg-white border-b border-border-light sticky top-0 z-50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex justify-between items-center">
+            <a href="/Dashboard/Dashboard" class="flex items-center gap-2 no-underline">
+                <div class="w-8 h-8 gradient-bg rounded-lg flex items-center justify-center text-white font-bold text-sm">S</div>
+                <span class="text-xl font-bold text-primary">SmartAssign</span>
+            </a>
+            <div class="flex items-center gap-6">
+                <a href="/Dashboard/Dashboard" class="text-sm font-semibold text-primary hover:text-primary-dark transition-colors">Dashboard</a>
+                <a href="/Account/Logout" class="text-sm font-semibold text-primary-light hover:text-primary transition-colors">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow">
+        @RenderBody()
+    </main>
+
+    <footer class="py-6 border-t border-border-light bg-white text-center mt-8">
+        <div class="max-w-7xl mx-auto px-6">
+            <p class="text-xs font-semibold text-text-muted/60">© 2025 SmartAssign · Assignment Management System</p>
+        </div>
+    </footer>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - SmartAssign</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#a53860",
+                        "primary-light": "#da627d",
+                        "primary-dark": "#450920",
+                        "secondary": "#f9dbbd",
+                        "background": "#faf8f5",
+                        "border-light": "#f0d8d8",
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #faf8f5;
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #a53860 0%, #450920 100%);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #da627d 0%, #a53860 100%);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-background">
+    <!-- ONLY ONE NAVBAR -->
+    <nav class="bg-white border-b border-border-light sticky top-0 z-50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex justify-between items-center">
+            <div class="flex items-center gap-8">
+                <a href="/Dashboard/Dashboard" class="text-xl font-bold text-primary no-underline">SmartAssign</a>
+                <div class="flex gap-6">
+                    <a href="/Dashboard/Dashboard" class="text-sm font-semibold text-primary hover:text-primary-dark transition-colors">Dashboard</a>
+                    <a href="/Account/Logout" class="text-sm font-semibold text-primary-light hover:text-primary transition-colors">Logout</a>
+                </div>
+            </div>
+            <div class="w-8 h-8 rounded-full gradient-bg flex items-center justify-center text-white font-bold text-sm">U</div>
+        </div>
+    </nav>
+
+    <main class="flex-grow">
+        @RenderBody()
+    </main>
+
+    <footer class="py-6 border-t border-border-light bg-white text-center mt-8">
+        <div class="max-w-7xl mx-auto px-6">
+            <p class="text-xs font-semibold text-primary/40">© 2025 SmartAssign · Assignment Management System</p>
+        </div>
+    </footer>
+</body>
+</html>
