@@ -13,7 +13,7 @@
 
 SmartAssign is a web platform that helps teachers manage coursework and helps students keep up with it, from posting an assignment to receiving feedback.
 
-## ✨ Features
+##  Features
 
 **Teachers**
 - Create classes, assignments and announcements
@@ -30,21 +30,21 @@ SmartAssign is a web platform that helps teachers manage coursework and helps st
 **Both**
 - Questions and answers on assignments
 
-## 🔄 How It Works
+##  How It Works
 
 1. The teacher creates a class and posts an assignment.
 2. Students upload their work.
 3. The teacher checks similarity and gets an AI grading suggestion.
 4. The teacher gives the final grade and feedback.
 
-## 🛠️ Tech Stack
+##  Tech Stack
 
 - ASP.NET Core MVC (.NET 9)
 - Entity Framework Core and SQL Server (LocalDB)
 - Groq API (`llama-3.3-70b-versatile`)
 - EPPlus, PdfPig and Spire.Doc
 
-## 🚀 Getting Started
+##  Getting Started
 
 ### Requirements
 
